@@ -1,7 +1,7 @@
 {
   "id": "mickael.etabliarch",
   "name": "Établi Arch+",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Ajoute 10 pièces à l'établi Arch : coque de transport, coque forteresse, semi-chenillé, 8x8, tourelleau téléopéré, tourelle d'assaut, bitube 30 mm, canon de siège, canon automatique et quadritube antiaérien. Nécessite « Autoriser le code ».",
   "author": "Mickael",
   "script": "lanceur.js"

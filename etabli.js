@@ -1,9 +1,9 @@
 // Établi Arch+ — Dropnauts
 // Ajoute 10 pièces à l'établi Arch (Vaisseau › pont des véhicules) : 2 coques, 2 trains de roulement, 2 tourelles,
 // 2 armes principales et 2 armes secondaires, avec leurs modèles 3D, leurs statistiques et leurs noms en français.
-import { MODELES, CATALOGUE } from "./pieces.js?v=1.0.0";
+import { MODELES, CATALOGUE } from "./pieces.js?v=1.0.1";
 
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const SLOTS = ["primary", "turret", "secondary", "hull", "mobility"];
 
 // ---------- modèles 3D (même format que les autres mods de Mickael) ----------
@@ -102,8 +102,10 @@ for (const s of SLOTS) for (const [k, v] of Object.entries(CATALOGUE[s] || {})) 
   TEXTES[`p.arch.part.${s}.${k}`] = v.nom;
   TEXTES[`p.arch.desc.${s}.${k}`] = v.desc;
 }
-const MOTIF = new RegExp(Object.keys(TEXTES).map((k) => k.replace(/\./g, "\\.")).sort((a, b) => b.length - a.length).join("|"), "g");
-const traduire = (s) => s.replace(MOTIF, (k) => TEXTES[k]);
+// le jeu met parfois le nom en minuscules (« Coque lourde, chenilles, … ») : on reconnaît la clé quelle que soit la casse
+const MIN = Object.fromEntries(Object.entries(TEXTES).map(([k, v]) => [k.toLowerCase(), v]));
+const MOTIF = new RegExp(Object.keys(TEXTES).map((k) => k.replace(/\./g, "\\.")).sort((a, b) => b.length - a.length).join("|"), "gi");
+const traduire = (s) => s.replace(MOTIF, (k) => TEXTES[k] ?? MIN[k.toLowerCase()].toLowerCase());
 function traduireNoeud(racine) {
   if (racine.nodeType === 3) { if (racine.data.includes("p.arch.")) { const v = traduire(racine.data); if (v !== racine.data) racine.data = v; } return; }
   if (racine.nodeType !== 1) return;
@@ -168,7 +170,7 @@ export default function setup(api) {
       else for (const n of m.addedNodes) traduireNoeud(n);
     }
   });
-  obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-tip-html", "title", "aria-label"] });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-tip-html"] });
 
   return () => {
     clearInterval(attente);
